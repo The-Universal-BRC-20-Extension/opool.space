@@ -1,0 +1,196 @@
+<div class="mint-container">
+  <!-- Header -->
+  <div class="mint-header">
+    <h1>Mint OP_RETURN Message</h1>
+    <p class="subtitle">Create and broadcast OP_RETURN messages or STONES on Bitcoin</p>
+  </div>
+
+  <!-- Wallet Connection Section -->
+  <div class="wallet-section">
+    <div *ngIf="!isConnected" class="wallet-not-connected">
+      <p>Connect your wallet to start minting</p>
+      
+      <!-- Sélecteur de wallet -->
+      <div *ngIf="showWalletSelector" class="wallet-selector">
+        <h3>Select Wallet</h3>
+        <div class="wallet-options">
+          <button
+            *ngFor="let wallet of availableWallets"
+            class="wallet-option"
+            (click)="connectWallet(wallet.id)"
+            [disabled]="isLoading"
+          >
+            <fa-icon [icon]="['fas', 'wallet']"></fa-icon>
+            <span>{{ wallet.name }}</span>
+          </button>
+        </div>
+        <button 
+          class="btn btn-secondary cancel-button"
+          (click)="showWalletSelector = false"
+          [disabled]="isLoading"
+        >
+          Cancel
+        </button>
+      </div>
+
+      <!-- Bouton pour afficher le sélecteur -->
+      <button 
+        *ngIf="!showWalletSelector"
+        class="btn btn-primary connect-button"
+        (click)="showWalletSelection()"
+        [disabled]="isLoading"
+      >
+        <fa-icon [icon]="['fas', 'wallet']"></fa-icon>
+        <span>Connect Wallet</span>
+      </button>
+    </div>
+
+    <div *ngIf="isConnected" class="wallet-connected">
+      <div class="wallet-info">
+        <fa-icon [icon]="['fas', 'check-circle']" class="connected-icon"></fa-icon>
+        <div class="wallet-details">
+          <p class="wallet-label">Connected</p>
+          <p class="wallet-provider" *ngIf="selectedWallet">
+            Wallet: {{ getWalletName() }}
+          </p>
+          <p class="wallet-address">{{ walletAddress }}</p>
+        </div>
+      </div>
+      <button 
+        class="btn btn-secondary disconnect-button"
+        (click)="disconnectWallet()"
+        [disabled]="isLoading"
+      >
+        Disconnect
+      </button>
+    </div>
+  </div>
+
+  <!-- Mode Selection -->
+  <div class="mode-selection" *ngIf="isConnected">
+    <button 
+      class="mode-button"
+      [class.active]="mode === 'message'"
+      (click)="setMode('message')"
+      [disabled]="isLoading"
+    >
+      <fa-icon [icon]="['fas', 'file-alt']"></fa-icon>
+      <span>Mint Message</span>
+    </button>
+    <button 
+      class="mode-button"
+      [class.active]="mode === 'stones'"
+      (click)="setMode('stones')"
+      [disabled]="isLoading"
+    >
+      <fa-icon [icon]="['fas', 'gem']"></fa-icon>
+      <span>Mint STONES</span>
+    </button>
+  </div>
+
+  <!-- Message Input (si mode message) -->
+  <div *ngIf="mode === 'message' && isConnected" class="message-input-section">
+    <label for="message-input">Your Message</label>
+    <textarea 
+      id="message-input"
+      class="message-textarea"
+      [(ngModel)]="message"
+      (ngModelChange)="updatePreview()"
+      placeholder="Enter your message (Bitcoin v30 supports up to 4 MB)..."
+      rows="6"
+    ></textarea>
+    <div class="char-count">{{ message.length }} characters</div>
+    <div class="info-text">
+      <fa-icon [icon]="['fas', 'info-circle']"></fa-icon>
+      Bitcoin v30 supports OP_RETURN up to 4 MB
+    </div>
+  </div>
+
+  <!-- STONES Info (si mode stones) -->
+  <div *ngIf="mode === 'stones' && isConnected" class="stones-info-section">
+    <div class="info-box">
+      <fa-icon [icon]="['fas', 'info-circle']"></fa-icon>
+      <div>
+        <p class="info-title">Minting a STONE</p>
+        <p>This will create an OP_RETURN with OP_PUSHNUM_13 only.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debug Info (temporaire) -->
+  <div *ngIf="isConnected" class="debug-info" style="background: #1a1a1a; padding: 1rem; margin: 1rem 0; border-radius: 8px; font-size: 0.875rem;">
+    <p><strong>Debug Info:</strong></p>
+    <p>UTXOs: {{ utxos.length }}</p>
+    <p>Has Preview: {{ !!psbtPreview }}</p>
+    <p>Can Mint: {{ canMint }}</p>
+    <p>Mode: {{ mode }}</p>
+    <p>Error: {{ error || 'None' }}</p>
+  </div>
+
+  <!-- Transaction Preview -->
+  <div *ngIf="psbtPreview && isConnected" class="tx-preview-section">
+    <h3>Transaction Preview</h3>
+    <div class="preview-grid">
+      <div class="preview-item">
+        <span class="preview-label">Fee:</span>
+        <span class="preview-value">{{ estimatedFee | number }} sats</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Size:</span>
+        <span class="preview-value">{{ estimatedSize }} vB</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Inputs:</span>
+        <span class="preview-value">{{ inputCount }}</span>
+      </div>
+      <div class="preview-item">
+        <span class="preview-label">Outputs:</span>
+        <span class="preview-value">3 (OP_RETURN, Change, Fees)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mint Button -->
+  <div *ngIf="isConnected" class="mint-action">
+    <button 
+      class="btn btn-primary mint-button"
+      [disabled]="!canMint || isLoading"
+      (click)="mint()"
+    >
+      <fa-icon *ngIf="!isLoading" [icon]="['fas', 'paper-plane']"></fa-icon>
+      <span *ngIf="isLoading">Processing...</span>
+      <span *ngIf="!isLoading">Mint {{ mode === 'message' ? 'Message' : 'STONES' }}</span>
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading && !psbtPreview" class="loading-state">
+    <div class="spinner-border" role="status">
+      <span class="sr-only">Loading...</span>
+    </div>
+    <p>Processing...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-state">
+    <div class="alert alert-danger" role="alert">
+      <fa-icon [icon]="['fas', 'exclamation-triangle']"></fa-icon>
+      <span>{{ error }}</span>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div *ngIf="success && txid && txUrl" class="success-state">
+    <div class="alert alert-success" role="alert">
+      <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+      <div class="success-content">
+        <p class="success-title">Success! Transaction broadcasted.</p>
+        <a [href]="txUrl" target="_blank" rel="noopener noreferrer" class="tx-link">
+          View transaction: {{ txid }}
+          <fa-icon [icon]="['fas', 'external-link-alt']"></fa-icon>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -1,0 +1,1104 @@
+@use 'sass:math';
+
+// ============================================
+// MOBILE-FIRST FUNCTIONAL LAYOUT
+// ============================================
+
+// Spacing System
+$space-xs: 4px;
+$space-sm: 8px;
+$space-md: 16px;
+$space-lg: 24px;
+$space-xl: 32px;
+$space-2xl: 48px;
+
+// Typography
+$font-xs: 12px;
+$font-sm: 14px;
+$font-base: 16px;
+$font-lg: 18px;
+$font-xl: 20px;
+
+// Header height
+$header-height: 64px;
+
+// Force full width
+:host {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  position: relative;
+  
+  // Desktop: Permettre le centrage des enfants
+  @media (min-width: 769px) {
+    display: flex !important;
+    justify-content: center !important;
+  }
+}
+
+:host-context(main) {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+// ============================================
+// HOMEPAGE CONTAINER (SCROLLABLE)
+// ============================================
+
+.homepage-container {
+  position: relative;
+  min-height: calc(100vh - $header-height);
+  min-height: calc(100svh - $header-height); // Support safe-area
+  display: flex;
+  flex-direction: column;
+  padding-top: $header-height;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  
+  // Pas de padding/margin pour éviter zones vides
+  margin: 0;
+  padding-left: 0;
+  padding-right: 0;
+  
+  // Desktop: Centrer le wrapper horizontalement et remonter verticalement
+  @media (min-width: 769px) {
+    padding-top: $header-height; // Espace pour le header
+    justify-content: flex-start; // Commencer en haut plutôt qu'au centre
+    align-items: center; // Centrer horizontalement le bloc
+    position: relative;
+    padding-top: calc($header-height + 10vh); // Header + marge pour remonter le bloc
+    
+    // Le blockchain-wrapper ne doit pas affecter le centrage
+    .blockchain-wrapper {
+      position: fixed; // Sortir du flux flex
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+    }
+  }
+}
+
+// ============================================
+// HOMEPAGE CONTENT WRAPPER (Bloc unifié centré)
+// ============================================
+
+.homepage-content-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 0; // Pas de gap entre les sections
+  
+  // Desktop: Centrer et limiter la largeur
+  @media (min-width: 769px) {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    flex: 0 0 auto; // Ne pas prendre d'espace flexible pour permettre le centrage
+    gap: 0; // S'assurer qu'il n'y a pas de gap
+  }
+}
+
+// ============================================
+// HERO SECTION (Logo + Catchphrase + Buttons)
+// ============================================
+
+// Desktop: Wrapper unifié pour créer un vrai bloc collé et centré
+@media (min-width: 769px) {
+  // Les sections dans le wrapper n'ont plus besoin de max-width car le wrapper le gère
+  .homepage-content-wrapper {
+    .homepage-hero-section,
+    .homepage-search-section {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .homepage-hero-section + .homepage-search-section {
+      margin-top: 0;
+      padding-top: 0;
+    }
+  }
+  
+  // Supprimer tous les espacements des composants Angular
+  app-svg-images,
+  app-op-return-search-bar {
+    display: block;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+    
+    ::ng-deep > * {
+      margin: 0;
+      padding: 0;
+    }
+  }
+}
+
+.homepage-hero-section {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  padding: $space-lg $space-md $space-xl $space-md;
+  min-height: auto;
+  
+  // Desktop: ENLEVER TOUT LE PADDING ET MARGIN pour bloc compact
+  @media (min-width: 769px) {
+    padding: 0;
+    margin: 0;
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  
+  @media (max-width: 768px) {
+    padding: $space-md $space-sm $space-lg $space-sm;
+  }
+  
+  @media (max-width: 480px) {
+    padding: $space-sm $space-sm $space-md $space-sm;
+  }
+  
+  // Support safe-area (notch) - seulement pour mobile
+  @media (max-width: 768px) {
+    padding-top: calc($space-md + env(safe-area-inset-top, 0px));
+    padding-bottom: calc($space-lg + env(safe-area-inset-bottom, 0px));
+  }
+  
+  @media (max-width: 480px) {
+    padding-top: calc($space-sm + env(safe-area-inset-top, 0px));
+    padding-bottom: calc($space-md + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.homepage-logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 600px;
+  gap: $space-md;
+  
+  // Desktop: Ajouter un peu de gap pour aérer
+  @media (min-width: 769px) {
+    gap: $space-md; // 16px entre les éléments
+    width: 100%;
+    margin: 0 auto; // Centrer le container
+  }
+  
+  @media (max-width: 768px) {
+    gap: $space-sm;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 10px;
+  }
+}
+
+.homepage-logo-top {
+  width: 280px;
+  height: auto;
+  opacity: 1;
+  margin: 0;
+  padding: 0;
+  display: block;
+  
+  // Desktop: Ajouter un peu de margin-bottom pour aérer
+  @media (min-width: 769px) {
+    margin: 0 auto $space-md auto; // 16px en bas, centré horizontalement
+    padding: 0;
+    line-height: 1;
+  }
+  
+  @media (max-width: 768px) {
+    width: 220px;
+  }
+  
+  @media (max-width: 480px) {
+    width: 180px;
+  }
+}
+
+.homepage-catchphrase {
+  font-size: $font-base;
+  color: var(--fg);
+  text-align: center;
+  font-weight: 400;
+  line-height: 1.5;
+  opacity: 0.85;
+  margin: 0;
+  padding: 0 $space-md;
+  
+  // Desktop: Ajouter un peu de margin pour aérer
+  @media (min-width: 769px) {
+    margin: 0 auto $space-md auto; // 16px en bas, centré horizontalement
+    padding: 0;
+    line-height: 1.2;
+  }
+  
+  @media (max-width: 768px) {
+    font-size: $font-sm;
+  }
+  
+  @media (max-width: 480px) {
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 0 $space-sm;
+  }
+}
+
+// ============================================
+// MINT BUTTONS (CENTRÉS - CÔTE À CÔTE)
+// ============================================
+
+.homepage-mint-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: $space-sm;
+  width: 100%;
+  max-width: 500px;
+  padding: 0 $space-md;
+  justify-content: center;
+  align-items: center;
+  margin-top: $space-md;
+  margin-bottom: 0;
+  
+  // Desktop: Ajouter un peu de margin pour aérer
+  @media (min-width: 769px) {
+    margin: 0 auto $space-md auto; // 16px en bas, centré horizontalement
+    padding: 0;
+  }
+  
+  @media (max-width: 768px) {
+    gap: 10px;
+    padding: 0 $space-sm;
+    margin-top: $space-sm;
+  }
+  
+  @media (max-width: 480px) {
+    gap: 8px;
+    padding: 0 $space-sm;
+    margin-top: $space-sm;
+  }
+
+  .mint-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+    min-height: 48px; // Touch target minimum
+    padding: $space-sm $space-md;
+    border-radius: 24px;
+    border: 1px solid;
+    background: transparent;
+    font-size: $font-sm;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    
+    @media (max-width: 768px) {
+      min-height: 48px;
+      padding: $space-sm $space-sm;
+      font-size: $font-sm;
+      border-radius: 22px;
+    }
+    
+    @media (max-width: 480px) {
+      min-height: 48px;
+      padding: 8px 10px;
+      font-size: 13px;
+      border-radius: 20px;
+      gap: 5px;
+    }
+    
+    @media (hover: hover) {
+      &:hover {
+        opacity: 0.9;
+      }
+    }
+    
+    &:active {
+      opacity: 0.7;
+      transform: scale(0.98);
+    }
+
+    fa-icon {
+      font-size: 0.9em;
+      flex-shrink: 0;
+    }
+
+    &.mint-message-btn {
+      border-color: var(--primary);
+      color: var(--primary);
+      
+      @media (hover: hover) {
+        &:hover {
+          background: rgba(114, 227, 173, 0.1);
+        }
+      }
+    }
+
+    &.mint-stones-btn {
+      border-color: #00ff88;
+      color: #00ff88;
+      
+      @media (hover: hover) {
+        &:hover {
+          background: rgba(0, 255, 136, 0.1);
+        }
+      }
+    }
+  }
+}
+
+// ============================================
+// SEARCH BAR SECTION
+// ============================================
+
+.homepage-search-section {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start; // Aligner en haut pour coller au bloc hero
+  justify-content: center;
+  width: 100%;
+  padding: $space-xl $space-md;
+  min-height: 120px;
+  
+  // Desktop: Ajouter un peu de margin-top pour aérer
+  @media (min-width: 769px) {
+    padding: 0;
+    margin: $space-md auto 0 auto; // 16px en haut, centré horizontalement
+    min-height: auto;
+    flex: 0 0 auto; // Ne pas prendre d'espace flexible
+    align-items: center;
+    width: 100%;
+    
+    // Supprimer tous les espacements du composant de recherche
+    app-op-return-search-bar {
+      margin: 0;
+      padding: 0;
+      display: block;
+      width: 100%;
+      
+      ::ng-deep .op-return-search-bar-container {
+        margin: 0;
+        padding: 0;
+      }
+    }
+  }
+  
+  @media (max-width: 768px) {
+    padding: $space-lg $space-sm;
+    min-height: 100px;
+  }
+  
+  @media (max-width: 480px) {
+    padding: $space-md $space-sm;
+    min-height: 80px;
+  }
+  
+  // Espacement avant les blocks - seulement pour mobile
+  @media (max-width: 768px) {
+    padding-bottom: calc($space-xl + 80px);
+  }
+  
+  @media (max-width: 480px) {
+    padding-bottom: calc($space-lg + 80px);
+  }
+}
+
+// ============================================
+// BLOCKCHAIN (STICKY EN BAS)
+// ============================================
+
+.blockchain-wrapper {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+  flex: 0 0 auto;
+  margin-top: auto; // Pousse les blocks en bas du container
+  
+  // Mobile: comportement sticky normal
+  @media (max-width: 768px) {
+    position: sticky;
+    margin-top: auto;
+  }
+  
+  &.homepage-blocks {
+    position: sticky;
+    
+    // Desktop: Fixer en bas pour ne pas affecter le centrage du wrapper
+    @media (min-width: 769px) {
+      position: fixed;
+      bottom: 0;
+      margin-top: 0; // Pas besoin de margin-top avec position fixed
+    }
+  }
+}
+
+#blockchain-container {
+  position: relative;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  width: calc(100vw / 0.7) !important;
+  left: 0 !important;
+  right: 0 !important;
+  transform: scale(0.7);
+  transform-origin: left bottom;
+  transition: transform 0;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+
+  .homepage-blocks & {
+    transform-origin: left bottom;
+  }
+
+  &.with-menu {
+    width: calc((100vw + 120px) / 0.7) !important;
+    left: -60px !important;
+    right: auto !important;
+    transform: scale(0.7);
+    
+    .homepage-blocks & {
+      transform-origin: left bottom;
+    }
+  }
+}
+
+#blockchain-container::-webkit-scrollbar {
+  display: none;
+}
+
+.warning-label {
+  position: relative;
+  text-align: center;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 6px 4px;
+  margin-top: -10px;
+}
+
+// ============================================
+// POPUPS
+// ============================================
+
+.mint-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: $space-md;
+  animation: fadeIn 0.2s ease;
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  @media (max-width: 480px) {
+    padding: 0;
+    align-items: flex-end;
+  }
+}
+
+.mint-popup {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: slideUp 0.3s ease;
+  -webkit-overflow-scrolling: touch;
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  @media (max-width: 480px) {
+    border-radius: 20px 20px 0 0;
+    max-height: 85vh;
+    max-width: 100%;
+    animation: slideUpMobile 0.3s ease;
+    
+    @keyframes slideUpMobile {
+      from {
+        transform: translateY(100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+  }
+}
+
+.mint-popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $space-lg $space-xl;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+  
+  @media (max-width: 480px) {
+    padding: $space-md $space-lg;
+    border-radius: 20px 20px 0 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: $font-xl;
+    font-weight: 500;
+    color: var(--fg);
+    
+    @media (max-width: 480px) {
+      font-size: $font-lg;
+    }
+  }
+
+  .close-btn {
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    cursor: pointer;
+    padding: $space-sm;
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    
+    @media (hover: hover) {
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+    
+    &:active {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    fa-icon {
+      font-size: 1.2em;
+    }
+  }
+}
+
+.mint-popup-content {
+  padding: $space-xl;
+  
+  @media (max-width: 480px) {
+    padding: $space-lg;
+  }
+}
+
+.wallet-connect-section {
+  text-align: center;
+
+  p {
+    margin-bottom: $space-xl;
+    color: var(--fg);
+    font-size: $font-base;
+    line-height: 1.5;
+    opacity: 0.9;
+    
+    @media (max-width: 480px) {
+      margin-bottom: $space-lg;
+      font-size: $font-sm;
+    }
+  }
+
+  .wallet-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $space-md;
+    
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+      gap: $space-sm;
+    }
+  }
+
+  .wallet-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-sm;
+    padding: $space-md $space-lg;
+    min-height: 48px;
+    background: transparent;
+    border: 1px solid var(--primary);
+    border-radius: 24px;
+    color: var(--primary);
+    font-size: $font-base;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+    
+    @media (max-width: 480px) {
+      padding: $space-sm $space-md;
+      font-size: $font-sm;
+      min-height: 44px;
+      border-radius: 22px;
+    }
+    
+    @media (hover: hover) {
+      &:hover {
+        background: rgba(114, 227, 173, 0.1);
+      }
+    }
+    
+    &:active {
+      opacity: 0.7;
+      transform: scale(0.98);
+    }
+    
+    fa-icon {
+      font-size: 1.1em;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.message-section {
+  label {
+    display: block;
+    margin-bottom: $space-md;
+    color: var(--fg);
+    font-size: $font-base;
+    font-weight: 500;
+    
+    @media (max-width: 480px) {
+      font-size: $font-sm;
+      margin-bottom: $space-sm;
+    }
+  }
+
+  .message-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: $space-md;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--fg);
+    font-size: $font-base;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.2s ease;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    
+    @media (max-width: 480px) {
+      min-height: 100px;
+      padding: $space-sm;
+      font-size: $font-sm;
+      border-radius: 10px;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+      opacity: 1;
+    }
+  }
+
+  .popup-actions {
+    margin-top: $space-lg;
+    display: flex;
+    justify-content: flex-end;
+    
+    @media (max-width: 480px) {
+      margin-top: $space-md;
+    }
+  }
+
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    padding: $space-md $space-lg;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border: none;
+    border-radius: 24px;
+    font-size: $font-base;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 48px;
+
+    @media (max-width: 480px) {
+      padding: $space-sm $space-md;
+      font-size: $font-sm;
+      min-height: 44px;
+      border-radius: 22px;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        opacity: 0.9;
+      }
+    }
+
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    fa-icon {
+      font-size: 1em;
+    }
+  }
+}
+
+.minting-section {
+  text-align: center;
+  padding: $space-2xl;
+  
+  @media (max-width: 480px) {
+    padding: $space-xl;
+  }
+
+  p {
+    margin-bottom: $space-xl;
+    color: var(--fg);
+    font-size: $font-base;
+    font-weight: 500;
+    
+    @media (max-width: 480px) {
+      font-size: $font-sm;
+      margin-bottom: $space-lg;
+    }
+  }
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(114, 227, 173, 0.2);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto;
+    
+    @media (max-width: 480px) {
+      width: 36px;
+      height: 36px;
+      border-width: 2.5px;
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ============================================
+// TOAST NOTIFICATIONS
+// ============================================
+
+.toast-container {
+  position: fixed;
+  top: calc($header-height + $space-sm);
+  right: $space-md;
+  z-index: 2000;
+  max-width: 400px;
+  width: calc(100% - #{$space-xl});
+  background: var(--bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: $space-md $space-lg;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  animation: slideInRight 0.3s ease;
+  
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @media (max-width: 480px) {
+    top: calc($header-height + $space-xs);
+    right: $space-sm;
+    left: $space-sm;
+    width: auto;
+    max-width: none;
+    border-radius: 10px;
+    padding: $space-sm $space-md;
+  }
+
+  &.toast-success {
+    border-left: 3px solid var(--primary);
+  }
+
+  &.toast-error {
+    border-left: 3px solid var(--red);
+  }
+
+  .toast-message {
+    color: var(--fg);
+    font-size: $font-sm;
+    line-height: 1.5;
+    margin-bottom: $space-xs;
+  }
+
+  .toast-txid {
+    margin-top: $space-xs;
+    
+    a {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: $font-sm;
+      word-break: break-all;
+      
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+
+  .toast-close {
+    position: absolute;
+    top: $space-xs;
+    right: $space-xs;
+    background: transparent;
+    border: none;
+    color: var(--fg);
+    cursor: pointer;
+    padding: $space-xs;
+    min-width: 32px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+    
+    @media (hover: hover) {
+      &:hover {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.1);
+      }
+    }
+    
+    &:active {
+      opacity: 1;
+    }
+  }
+}
+
+// ============================================
+// FIREWORKS
+// ============================================
+
+$particles: 50;
+$width: 500;
+$height: 500;
+
+@mixin keyframes ($animationName) {
+    @-webkit-keyframes #{$animationName} {
+        @content;
+    }
+    @-moz-keyframes #{$animationName} {
+        @content;
+    }
+    @-o-keyframes #{$animationName} {
+        @content;
+    }
+    @-ms-keyframes #{$animationName} {
+        @content;
+    }
+    @keyframes #{$animationName} {
+        @content;
+    }
+}
+
+@mixin animation-delay ($settings) {
+    -moz-animation-delay: $settings;
+    -webkit-animation-delay: $settings;
+    -o-animation-delay: $settings;
+    -ms-animation-delay: $settings;
+    animation-delay: $settings;
+}
+
+@mixin animation-duration ($settings) {
+    -moz-animation-duration: $settings;
+    -webkit-animation-duration: $settings;
+    -o-animation-duration: $settings;
+    -ms-animation-duration: $settings;
+    animation-duration: $settings;
+}
+
+@mixin animation ($settings) {
+    -moz-animation: $settings;
+    -webkit-animation: $settings;
+    -o-animation: $settings;
+    -ms-animation: $settings;
+    animation: $settings;
+}
+
+@mixin transform ($settings) {
+    transform: $settings;
+    -moz-transform: $settings;
+    -webkit-transform: $settings;
+    -o-transform: $settings;
+    -ms-transform: $settings;
+}
+
+body {
+  margin:0;
+  padding:0;
+  background: #000;
+  overflow: hidden;
+}
+
+.pyro > .inner {
+  z-index: 100;
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  @include animation((1.25s ease-out infinite bang, 1.25s ease-in infinite gravity, 10s linear infinite position));
+
+  &.b {
+    @include animation-delay((-4.35s, -4.35s, -4.35s));
+    @include animation-duration((1.45s, 1.45s, 11.6s));
+  }
+  &.c {
+    @include animation-delay((-3.2s, -3.2s, -3.2s));
+    @include animation-duration((1.6s, 1.6s, 12.8s));
+  }
+}
+
+@keyframes bang {
+  0%, 15% {
+    box-sizing: none;
+  }
+  84% {
+    box-shadow: -30.55vw -35.21vw red,-5.02vw 3.14vw #ff3700,-34.43vw -25.70vw #7b00ff,-31.04vw -7.15vw #00f7ff,-13.17vw -15.02vw #00ff48,5.57vw -39.09vw #0d00ff,-12.30vw -11.81vw #00ff7b,-32.59vw -0.55vw #00fff2,-28.32vw -.6666666667px #4f0,-12.30vw -18.22vw #7f0,-40.16vw -21.81vw #00ffbf,-27.54vw -38.03vw #00ff3c,-33.07vw -33.56vw #02f,-16.38vw -17.44vw #eaff00,0.71vw -14.92vw #26ff00,-17.06vw -22.78vw #8400ff,-31.52vw -24.72vw #0048ff,-32.59vw -0.94vw #00ff59,-29.58vw -0.84vw #001eff,-32.20vw -4.34vw #3f0,.3333333333px -4.82vw #0fc,-35.99vw -5.89vw #0015ff,2.85vw -1.33vw #8cff00,-16.38vw -27.35vw #f80,-4.72vw -5.99vw #f0b,3.24vw -11.04vw #ff00e1,-18.80vw -19.09vw #ff7b00,-1.42vw -2.39vw #ff0037,-14.53vw -26.57vw #0fa,-1.91vw -6.18vw #ff0004,1.29vw -22.10vw #7f0,-25.79vw -4.24vw #ff4800,-11.81vw -9.29vw #bfff00,-23.46vw -8.80vw #6200ff,-29.87vw -22.49vw #ff0062,7.61vw -12.49vw #ffbf00,2.65vw 4.30vw #95ff00,-7.93vw 0.61vw #ffc800,-33.37vw -24.05vw #2f0,-21.91vw -24.34vw #08f,-0.94vw -23.66vw #ff1a00,8.09vw -39.77vw #04f,-36.96vw -32.20vw #84ff00,-10.06vw -5.02vw #f02,-16.96vw -16.47vw #ffc800,1.97vw -18.61vw #ff0059,-3.95vw -5.40vw #0400ff,-19.39vw -6.47vw #ffd500,-34.82vw -0.55vw #0051ff,-8.22vw -28.12vw #f7ff00,-18.80vw -17.93vw #80f;
+  }
+  85%, 100% {
+    box-sizing: none;
+  }
+}
+
+@include keyframes(gravity)  {
+  0% {
+    @include transform(translateY(0px));
+    opacity: 0;
+  }
+  15% {
+    @include transform(translateY(0px));
+    opacity: 1;
+  }
+  84% {
+    @include transform(translateY(400px));
+    opacity: 0;
+  }
+  85%, 100% {
+    @include transform(translateY(200px));
+    opacity: 0;
+  }
+}
+
+@include keyframes(position) {
+  0%, 12.4% {
+    margin-top: 10vw;
+    margin-left: 50%;
+  }
+  12.5%, 24.9% {
+    margin-top: 22vw;
+    margin-left: 35%;
+  }
+  25%, 37.4% {
+    margin-top: 15vw;
+    margin-left: 80%
+  }
+  37.5%, 49.9% {
+    margin-top: 28vw;
+    margin-left: 72%;
+  }
+  50%, 62.4% {
+    margin-top: 22vw;
+    margin-left: 37%;
+  }
+  62.5%, 74.9% {
+    margin-top: 10vw;
+    margin-left: 66%;
+  }
+  75%, 87.4% {
+    margin-top: 25vw;
+    margin-left: 49%;
+  }
+  87.5%, 99.9% {
+    margin-top: 18vw;
+    margin-left: 58%;
+  }
+}

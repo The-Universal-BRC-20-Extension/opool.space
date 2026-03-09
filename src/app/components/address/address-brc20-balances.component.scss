@@ -1,0 +1,16 @@
+.num {
+  text-align: right;
+}
+
+.ticker-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.ticker-name {
+  font-weight: 600;
+}
+
+.value-usd {
+  color: var(--fg);
+}

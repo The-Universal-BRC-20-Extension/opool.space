@@ -1,0 +1,89 @@
+<div class="container-xl about-page">
+  <div class="intro">
+    <span style="margin-left: auto; margin-right: -20px; margin-bottom: -20px"
+      >&reg;</span
+    >
+    <app-svg-images
+      name="mempoolSpace"
+      viewBox="0 0 200 60"
+      style="width: 250px; height: 63px"
+    ></app-svg-images>
+    <div class="version">
+      <span
+        >v{{ packetJsonVersion }} [<a
+          href="https://github.com/mempool/mempool/commit/{{
+            frontendGitCommitHash
+          }}"
+          >{{ frontendGitCommitHash }}</a
+        >]</span
+      >
+      <span *ngIf="stateService.env.GIT_COMMIT_HASH_MEMPOOL_SPACE"
+        >[{{ stateService.env.GIT_COMMIT_HASH_MEMPOOL_SPACE }}]</span
+      >
+    </div>
+  </div>
+
+  <div class="about-text">
+    <h5>The Universal Opool</h5>
+    <p>
+      Our mempool and blockchain explorer for the Bitcoin community, focusing on
+      the Universal market and multi-operation ecosystem, completely self-hosted
+      without any trusted third-parties.
+    </p>
+    <h5>
+      <ng-container i18n="shared.be-your-own-explorer"
+        >Simplicity always wins</ng-container
+      ><ng-template [ngIf]="locale.substr(0, 2) === 'en'">&trade;</ng-template>
+    </h5>
+  </div>
+
+  <div style="color: var(--primary)">
+    <h3>Introduction</h3>
+    <p>
+      In early 2023, the Bitcoin ecosystem witnessed an explosion of innovation,
+      sparked by the Ordinals theory. From this movement, the BRC-20 standard
+      emerged, unleashing a wave of creativity and participation unlike anything
+      seen before. Its success was rooted in a radical simplicity: a
+      straightforward set of JSON operations—deploy, mint, transfer—inscribed
+      into witness data, made it accessible to all. For the first time, a
+      fungible token protocol on Bitcoin achieved massive, grassroots adoption.
+    </p>
+    <p>
+      Yet, the very simplicity that fueled BRC-20's meteoric rise also revealed
+      its inherent limitations. As the ecosystem matured, these growing pains
+      became apparent: transfer logic was ambiguous, creating vulnerabilities;
+      on-chain data was stored inefficiently; and the protocol lacked a clear
+      path for extension without introducing breaking changes. For the past
+      years, the community has grappled with these challenges, understanding
+      that the question was not if BRC-20 should evolve, but how.
+    </p>
+    <p>
+      The Universal Protocol emerges as the answer to that question. It is not a
+      replacement, but a profound extension—one that honors the original BRC-20
+      syntax while resolving its foundational flaws. The core architectural
+      decision is a migration of operational logic from witness inscriptions to
+      OP_RETURN outputs. This choice is deliberate and profound. As Bitcoin's
+      native, on-chain data carrier, OP_RETURN provides a surface-level, easily
+      interpretable canvas for protocol logic. Crucially, unlike witness data,
+      OP_RETURN outputs are prunable, meaning they do not contribute to the
+      permanent UTXO set bloat that full nodes must maintain forever. This
+      "Satoshi-faithful" approach prioritizes the long-term health and
+      decentralization of the Bitcoin network.
+    </p>
+    <p>
+      By building upon this foundation, the Universal Protocol establishes the
+      most robust accountability system in existence for a token protocol on
+      Bitcoin. It maintains full backward compatibility with the original BRC-20
+      shared namespace and offers a tribute to Satoshi through its OPI-000 no
+      return mechanism. The intent, the action, and the outcome are explicitly
+      and immutably linked on-chain. This document specifies that evolution.
+    </p>
+  </div>
+
+  <br />
+</div>
+
+<ng-template #loadingSponsors>
+  <br />
+  <div class="spinner-border text-light"></div>
+</ng-template>

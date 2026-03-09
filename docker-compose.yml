@@ -1,0 +1,68 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    container_name: mempool-mariadb
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: mempool
+      MYSQL_DATABASE: mempool
+      MYSQL_USER: mempool
+      MYSQL_PASSWORD: mempool
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --innodb-buffer-pool-size=128M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pmempool"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+      start_period: 30s
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: mempool-redis
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+
+  backend:
+    image: mempool/backend:latest
+    container_name: mempool-backend
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      MEMPOOL_HTTP_PORT: 8999
+      MEMPOOL_BACKEND: electrum
+      ELECTRUM_HOST: electrum.blockstream.info
+      ELECTRUM_PORT: 50002
+      ELECTRUM_TLS: "true"
+      MYSQL_HOST: mariadb
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: mempool
+      MYSQL_USER: mempool
+      MYSQL_PASSWORD: mempool
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      # Désactiver la connexion Bitcoin Core
+      CORE_RPC_HOST: ""
+      CORE_RPC_PORT: "0"
+      CORE_RPC_USERNAME: ""
+      CORE_RPC_PASSWORD: ""
+    ports:
+      - "8999:8999"
+    volumes:
+      - mempool-data:/data
+      - ./mempool-config.json:/backend/mempool-config.json:ro
+
+volumes:
+  mariadb-data:
+  redis-data:
+  mempool-data:

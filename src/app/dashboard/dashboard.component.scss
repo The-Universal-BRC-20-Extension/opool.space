@@ -1,0 +1,97 @@
+// Google-style search header
+.google-search-header {
+  padding: 1rem 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  
+  app-op-return-search-bar {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+// OP_RETURN Feed row - style minimaliste Google
+.op-return-feed-row {
+  margin-top: 0;
+  padding-bottom: 150px; // Espace pour les blocks en footer (augmenté pour éviter chevauchement)
+  min-height: calc(100vh - 200px); // Hauteur minimale pour éviter chevauchement
+  
+  ::ng-deep .op-return-feed-container {
+    max-width: 100%;
+    padding: 0;
+    
+    .feed-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      
+      h2 {
+        display: none; // Cacher le titre "OP_RETURN Feed"
+      }
+      
+      .feed-controls {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        
+        .sort-selector {
+          select {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            background: var(--card);
+            color: var(--fg);
+            font-size: 0.875rem;
+          }
+        }
+      }
+    }
+    
+    .messages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      
+      // Desktop: Réduire la largeur minimale pour permettre plus de colonnes
+      // À partir de 992px (tablette landscape et desktop)
+      @media (min-width: 992px) {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      
+      // Desktop moyen
+      @media (min-width: 1200px) {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+      }
+      
+      // Desktop large
+      @media (min-width: 1400px) {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 1rem;
+      }
+      
+      // Desktop très large
+      @media (min-width: 1600px) {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 0.875rem;
+      }
+    }
+    
+    .pagination-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+      padding-bottom: 2rem;
+    }
+  }
+}
+
+// Style minimaliste pour la page de résultats
+.dashboard-container {
+  &.has-search {
+    padding-top: 80px; // Espace pour la barre de recherche en haut
+  }
+}

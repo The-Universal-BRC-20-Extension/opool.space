@@ -1,0 +1,55 @@
+<div class="op-return-card" (click)="navigateToDetail($event)">
+  <div class="card-header">
+    <span class="op-return-number">#{{ message.op_return_number | number }}</span>
+  </div>
+  
+  <div class="card-content">
+    <!-- Base64 Image preview (NOUVEAU - AVANT les autres) -->
+    <div *ngIf="getBase64ImageInfo().isBase64Image" class="preview-image">
+      <img 
+        [src]="getBase64ImageInfo().dataUrl" 
+        [alt]="'OP_RETURN ' + message.op_return_number"
+        (error)="hideImageOnError($event)"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Image preview (mime_type, not base64) -->
+    <div *ngIf="!getBase64ImageInfo().isBase64Image && isImage()" class="preview-image">
+      <img 
+        [src]="getPreviewUrl()" 
+        [alt]="'OP_RETURN ' + message.op_return_number"
+        (error)="hideImageOnError($event)"
+        loading="lazy"
+      />
+    </div>
+
+    <!-- Text preview (not base64, not image) -->
+    <div *ngIf="!getBase64ImageInfo().isBase64Image && !isImage() && isText()" class="preview-text">
+      <div class="text-content" [innerText]="getDisplayText()"></div>
+      <div class="text-badge">Text</div>
+    </div>
+
+    <!-- Binary/Data preview (not base64, not image, not text) -->
+    <div *ngIf="isBinary()" class="preview-binary">
+      <div class="binary-icon">
+        <fa-icon [icon]="['fas', 'file']" [fixedWidth]="true"></fa-icon>
+      </div>
+      <div class="binary-info">
+        <div class="protocol-badge">{{ getProtocolBadge() }}</div>
+        <div class="data-size">{{ message.data_size | number }} bytes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-footer">
+    <div class="card-meta">
+      <span class="block-height">Block {{ message.block_height | number }}</span>
+      <span class="timestamp" *ngIf="message.timestamp">
+        <app-timestamp [unixTime]="getTimestampUnix(message.timestamp)"></app-timestamp>
+      </span>
+    </div>
+  </div>
+</div>
+
+

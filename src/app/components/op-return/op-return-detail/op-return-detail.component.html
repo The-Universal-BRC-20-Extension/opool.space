@@ -1,0 +1,271 @@
+<div class="op-return-detail-page" *ngIf="message$ | async as message; else loadingOrError">
+  <!-- Header avec breadcrumb -->
+  <div class="page-header">
+    <nav class="breadcrumb-nav">
+      <a (click)="router.navigate([relativeUrlPipe.transform('/')])" class="breadcrumb-link">Home</a>
+      <span class="breadcrumb-separator">/</span>
+      <a (click)="router.navigate([relativeUrlPipe.transform('/')])" class="breadcrumb-link">OP_RETURN Feed</a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">OP_RETURN #{{ message.op_return_number | number }}</span>
+    </nav>
+    <!-- Navigation Previous/Next -->
+    <div class="navigation-buttons">
+      <button 
+        class="nav-button nav-button-previous"
+        [disabled]="!(hasPrevious$ | async)"
+        (click)="navigateToPrevious(message.op_return_number)"
+        title="Previous OP_RETURN">
+        <span class="nav-button-icon">←</span>
+        <span class="nav-button-text">Previous</span>
+      </button>
+      <button 
+        class="nav-button nav-button-next"
+        (click)="navigateToNext(message.op_return_number)"
+        title="Next OP_RETURN">
+        <span class="nav-button-text">Next</span>
+        <span class="nav-button-icon">→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content - Layout type ordinals.com -->
+  <div class="detail-main">
+    <!-- Preview Section - Grande image/contenu en haut -->
+    <div class="preview-section">
+      <!-- Base64 Image (NOUVEAU - AVANT les autres conditions) -->
+      <div *ngIf="isBase64Image(message)" class="preview-image-container">
+        <img 
+          [src]="getBase64ImageDataUrl(message)!" 
+          [alt]="'OP_RETURN ' + message.op_return_number"
+          loading="lazy"
+          class="preview-image"
+          (error)="onImageError($event)"
+        />
+      </div>
+
+      <!-- Runestone Special Display -->
+      <div *ngIf="!isBase64Image(message) && isRunestone(message)" class="preview-runestone-container">
+        <div class="runestone-info">
+          <svg class="runestone-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <!-- Minimalist stone shape (hexagon-like) - Green transparent -->
+            <path d="M50 15 L75 30 L75 55 L50 70 L25 55 L25 30 Z" 
+                  fill="#00ff88" 
+                  fill-opacity="0.6"
+                  stroke="#00cc6a" 
+                  stroke-width="1.5"
+                  stroke-opacity="0.8"/>
+            <!-- Subtle highlight -->
+            <path d="M50 15 L75 30 L50 30 Z" 
+                  fill="#00ffaa" 
+                  fill-opacity="0.4"/>
+            <!-- Texture details -->
+            <line x1="40" y1="35" x2="60" y2="35" stroke="#00cc6a" stroke-width="0.5" opacity="0.5"/>
+            <line x1="35" y1="45" x2="65" y2="45" stroke="#00cc6a" stroke-width="0.5" opacity="0.5"/>
+            <line x1="40" y1="55" x2="60" y2="55" stroke="#00cc6a" stroke-width="0.5" opacity="0.5"/>
+          </svg>
+          <p class="runestone-label">Mint 1 STONES</p>
+        </div>
+      </div>
+
+      <!-- Image (mime_type, not base64, not runestone) -->
+      <div *ngIf="!isBase64Image(message) && !isRunestone(message) && isImage(message)" class="preview-image-container">
+          <img 
+            [src]="getPreviewUrlForMessage(message)" 
+            [alt]="'OP_RETURN ' + message.op_return_number"
+            loading="lazy"
+          class="preview-image"
+          (error)="onImageError($event)"
+          />
+        </div>
+
+      <!-- Text (not base64, not runestone, not image) -->
+      <div *ngIf="!isBase64Image(message) && !isRunestone(message) && !isImage(message) && isText(message)" class="preview-text-container">
+        <pre class="preview-text">{{ message.decoded_text }}</pre>
+      </div>
+
+      <!-- Binary/Data (not base64, not runestone, not image, not text) -->
+      <div *ngIf="!isBase64Image(message) && !isRunestone(message) && !isImage(message) && !isText(message)" class="preview-binary-container">
+          <div class="binary-info">
+            <fa-icon [icon]="['fas', 'file']" class="binary-icon"></fa-icon>
+          <p class="binary-label">Binary Data</p>
+          <p class="binary-size">{{ message.data_size | number }} bytes</p>
+            <a 
+              [href]="getPreviewUrlForMessage(message)" 
+              [download]="'op_return_' + message.op_return_number + '.bin'"
+            class="btn-download"
+            >
+              <fa-icon [icon]="['fas', 'download']"></fa-icon>
+              Download
+            </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metadata Section - En dessous du preview -->
+    <div class="metadata-section">
+      <h1 class="inscription-title">OP_RETURN #{{ message.op_return_number | number }}</h1>
+      
+      <!-- ID Section -->
+      <div class="metadata-group">
+        <div class="metadata-item">
+          <span class="metadata-label">OP_RETURN Number</span>
+          <div class="metadata-value">
+            <span class="value-text">#{{ message.op_return_number | number }}</span>
+            <button 
+              class="btn-copy"
+              (click)="copyOpReturnNumber(message)"
+              [title]="'Copy OP_RETURN ID'"
+            >
+              <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+            </button>
+      </div>
+    </div>
+
+        <div class="metadata-item">
+          <span class="metadata-label">id</span>
+          <div class="metadata-value">
+            <span class="value-text monospace">{{ message.op_return_number }}</span>
+            <button 
+              class="btn-copy"
+              (click)="copyOpReturnNumber(message)"
+              [title]="'Copy ID'"
+            >
+              <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction & Block Info -->
+      <div class="metadata-group">
+        <div class="metadata-item">
+          <span class="metadata-label">reveal transaction</span>
+          <div class="metadata-value">
+            <a 
+              (click)="navigateToTransaction(message.txid)"
+              class="value-link monospace"
+            >
+              {{ message.txid }}
+            </a>
+            <button 
+              class="btn-copy"
+              (click)="copyToClipboard(message.txid)"
+              [title]="'Copy transaction ID'"
+            >
+              <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+            </button>
+        </div>
+        </div>
+
+        <div class="metadata-item">
+          <span class="metadata-label">height</span>
+          <div class="metadata-value">
+            <span class="value-text">{{ message.block_height | number }}</span>
+        </div>
+        </div>
+
+        <div class="metadata-item">
+          <span class="metadata-label">timestamp</span>
+          <div class="metadata-value">
+            <span class="value-text">
+            <app-timestamp [unixTime]="getTimestampUnix(message.timestamp)"></app-timestamp>
+          </span>
+        </div>
+        </div>
+      </div>
+
+      <!-- Content Info -->
+      <div class="metadata-group">
+        <div class="metadata-item" *ngIf="message.mime_type">
+          <span class="metadata-label">content type</span>
+          <div class="metadata-value">
+            <span class="value-text">{{ message.mime_type }}</span>
+          </div>
+        </div>
+
+        <div class="metadata-item">
+          <span class="metadata-label">content length</span>
+          <div class="metadata-value">
+            <span class="value-text">{{ message.data_size | number }} bytes</span>
+          </div>
+        </div>
+
+        <div class="metadata-item" *ngIf="message.protocol">
+          <span class="metadata-label">protocol</span>
+          <div class="metadata-value">
+            <span class="value-text">{{ message.protocol }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Addresses (si présentes) -->
+      <div class="metadata-group" *ngIf="(message.creator_address && message.creator_address.trim() !== '') || (message.owner_address && message.owner_address.trim() !== '')">
+        <div class="metadata-item" *ngIf="message.creator_address && message.creator_address.trim() !== ''">
+          <span class="metadata-label">creator address</span>
+          <div class="metadata-value">
+            <span class="value-text monospace">{{ message.creator_address }}</span>
+            <button 
+              class="btn-copy"
+              (click)="copyToClipboard(message.creator_address)"
+              [title]="'Copy creator address'"
+            >
+              <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="metadata-item" *ngIf="message.owner_address && message.owner_address.trim() !== ''">
+          <span class="metadata-label">owner address</span>
+          <div class="metadata-value">
+            <span class="value-text monospace">{{ message.owner_address }}</span>
+            <button 
+              class="btn-copy"
+              (click)="copyToClipboard(message.owner_address)"
+              [title]="'Copy owner address'"
+            >
+              <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+            </button>
+        </div>
+        </div>
+      </div>
+
+      <!-- Raw Data -->
+      <div class="metadata-group">
+        <div class="metadata-item full-width">
+          <span class="metadata-label">raw data (hex)</span>
+          <div class="metadata-value">
+            <div class="raw-data-wrapper">
+          <pre class="raw-hex">{{ message.raw_data_hex }}</pre>
+          <button 
+                class="btn-copy"
+            (click)="copyToClipboard(message.raw_data_hex)"
+                [title]="'Copy hex data'"
+          >
+            <fa-icon [icon]="['fas', 'copy']"></fa-icon>
+          </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingOrError>
+  <div class="loading-error-container">
+    <div *ngIf="isLoading" class="loading-container">
+      <div class="spinner-border" role="status">
+        <span class="sr-only">Loading...</span>
+      </div>
+      <p>Loading OP_RETURN data...</p>
+    </div>
+    <div *ngIf="error && !isLoading" class="error-container">
+      <fa-icon [icon]="['fas', 'exclamation-triangle']" class="error-icon"></fa-icon>
+      <p>{{ error }}</p>
+    </div>
+    <div *ngIf="!isLoading && !error" class="error-container">
+      <fa-icon [icon]="['fas', 'question-circle']" class="error-icon"></fa-icon>
+      <p>OP_RETURN not found</p>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,177 @@
+<app-indexing-progress *ngIf="showLoadingIndicator"></app-indexing-progress>
+
+<ng-container *ngIf="specialEvent">
+  <div class="pyro">
+    <div class="inner a"></div>
+    <div class="inner b"></div>
+    <div class="inner c"></div>
+  </div>
+  <div class="warning-label">{{ eventName }}</div>
+</ng-container>
+
+<div *ngIf="countdown > 0" class="warning-label">{{ eventName }} in {{ countdown | number }} block{{ countdown === 1 ? '' : 's' }}!</div>
+
+<!-- Homepage Container Scrollable -->
+<div class="homepage-container" *ngIf="(isHomepage$ | async) && !(opReturnSearchTerm$ | async)">
+  <!-- Wrapper unifié pour centrer le bloc -->
+  <div class="homepage-content-wrapper">
+    <!-- Hero Section: Logo + Catchphrase + Buttons -->
+    <div class="homepage-hero-section">
+      <div class="homepage-logo-container">
+        <app-svg-images
+          name="mempoolSpaceHomepage"
+          viewBox="0 0 400 50"
+          class="homepage-logo-top"
+        ></app-svg-images>
+        <div class="homepage-catchphrase">From block 0 to now</div>
+        
+        <!-- Mint Buttons -->
+        <div class="homepage-mint-buttons">
+          <button class="mint-button mint-message-btn" (click)="openWriteMessagePopup()">
+            <fa-icon [icon]="['fas', 'pen']" [fixedWidth]="true"></fa-icon>
+            Write your Bitcoin story
+          </button>
+          <button class="mint-button mint-stones-btn" (click)="openMintStonesPopup()">
+            <fa-icon [icon]="['fas', 'gem']" [fixedWidth]="true"></fa-icon>
+            Mint Stones
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar Section -->
+    <div class="homepage-search-section">
+      <app-op-return-search-bar 
+        (search)="onOpReturnSearch($event)"
+        [initialSearch]="opReturnSearchTerm$ | async">
+      </app-op-return-search-bar>
+    </div>
+  </div>
+
+  <!-- Blockchain Blocks (sticky en bas) -->
+  <div class="blockchain-wrapper" 
+       [class.homepage-blocks]="true"
+       [class.time-ltr]="timeLtr" 
+       [class.time-rtl]="!timeLtr" 
+       #blockchainWrapper>
+    <div id="blockchain-container" [dir]="timeLtr ? 'rtl' : 'ltr'" #blockchainContainer
+      [class.with-menu]="hasMenu"
+      (mousedown)="onMouseDown($event)"
+      (pointerdown)="onPointerDown($event)"
+      (touchmove)="onTouchMove($event)"
+      (dragstart)="onDragStart($event)"
+      (scroll)="onScroll($event)"
+    >
+      <app-blockchain
+        [containerWidth]="chainWidth"
+        [pageIndex]="pageIndex"
+        [pages]="pages"
+        [blocksPerPage]="blocksPerPage"
+        [minScrollWidth]="minScrollWidth"
+        [scrollableMempool]="true"
+        (mempoolOffsetChange)="onMempoolOffsetChange($event)"
+      ></app-blockchain>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Write Message -->
+<div class="mint-popup-overlay" *ngIf="showWriteMessagePopup" (click)="closeWriteMessagePopup()">
+  <div class="mint-popup" (click)="$event.stopPropagation()">
+    <div class="mint-popup-header">
+      <h3>Write your Bitcoin story</h3>
+      <button class="close-btn" (click)="closeWriteMessagePopup()">
+        <fa-icon [icon]="['fas', 'times']"></fa-icon>
+      </button>
+    </div>
+    <div class="mint-popup-content">
+      <div *ngIf="!isWalletConnected" class="wallet-connect-section">
+        <p>Connect your wallet to write a message</p>
+        <div class="wallet-buttons">
+          <button *ngFor="let wallet of availableWallets" 
+                  class="wallet-btn" 
+                  (click)="connectWalletForMessage(wallet.id)">
+            <fa-icon [icon]="['fas', 'wallet']" [fixedWidth]="true"></fa-icon>
+            {{ wallet.name }}
+          </button>
+        </div>
+      </div>
+      <div *ngIf="isWalletConnected" class="message-section">
+        <label>Your Message:</label>
+        <textarea 
+          #messageInput
+          [(ngModel)]="writeMessageText" 
+          placeholder="Enter your message here..."
+          class="message-textarea"
+          rows="6">
+        </textarea>
+        <div class="popup-actions">
+          <button class="btn-primary" (click)="mintMessage()" [disabled]="!writeMessageText.trim() || isMinting">
+            <fa-icon [icon]="['fas', 'paper-plane']" [fixedWidth]="true"></fa-icon>
+            {{ isMinting ? 'Minting...' : 'Mint Message' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Mint Stones -->
+<div class="mint-popup-overlay" *ngIf="showMintStonesPopup" (click)="closeMintStonesPopup()">
+  <div class="mint-popup" (click)="$event.stopPropagation()">
+    <div class="mint-popup-header">
+      <h3>Mint Stones</h3>
+      <button class="close-btn" (click)="closeMintStonesPopup()">
+        <fa-icon [icon]="['fas', 'times']"></fa-icon>
+      </button>
+    </div>
+    <div class="mint-popup-content">
+      <div *ngIf="!isWalletConnectedForStones" class="wallet-connect-section">
+        <p>Select a wallet to mint STONES</p>
+        <div class="wallet-buttons">
+          <button *ngFor="let wallet of availableWallets" 
+                  class="wallet-btn" 
+                  (click)="connectWalletForStones(wallet.id)">
+            <fa-icon [icon]="['fas', 'wallet']" [fixedWidth]="true"></fa-icon>
+            {{ wallet.name }}
+          </button>
+        </div>
+      </div>
+      <div *ngIf="isWalletConnectedForStones && isMintingStones" class="minting-section">
+        <p>Minting STONES...</p>
+        <div class="loading-spinner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<ng-container *serverOnly>
+  <!-- disgusting hack to apply an initial scroll to server-side rendered blockchain bar -->
+  <img *ngIf="!stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth * (window.innerWidth >= 768 ? 0.5 : 0.95)); }})()">
+  <img *ngIf="stateService.isLiquid()" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="pixel" style="visibility: hidden; position: absolute;" onload="(() => { const b = document.getElementById('blockchain-container'); const d = document.getElementById('divider'); if (b && d) { b.scrollLeft = d.getBoundingClientRect().x - (window.innerWidth >= 768 ? 420 : (window.innerWidth * 0.5)); }})()">
+</ng-container>
+
+<router-outlet></router-outlet>
+
+<!-- Toast Notification -->
+<div class="toast-container" *ngIf="showToast" [class.toast-success]="toastType === 'success'" [class.toast-error]="toastType === 'error'">
+  <div class="toast-content">
+    <div class="toast-icon">
+      <fa-icon *ngIf="toastType === 'success'" [icon]="['fas', 'check-circle']"></fa-icon>
+      <fa-icon *ngIf="toastType === 'error'" [icon]="['fas', 'exclamation-triangle']"></fa-icon>
+    </div>
+    <div class="toast-message">
+      <div class="toast-title">{{ toastMessage }}</div>
+      <a *ngIf="toastTxid" [href]="PLATFORM_CONFIG.EXPLORER_URL + '/tx/' + toastTxid" target="_blank" class="toast-link">
+        View Transaction <fa-icon [icon]="['fas', 'external-link-alt']"></fa-icon>
+      </a>
+    </div>
+    <button class="toast-close" (click)="closeToast()">
+      <fa-icon [icon]="['fas', 'times']"></fa-icon>
+    </button>
+  </div>
+</div>
+
+<!-- OP_RETURN Feed maintenant dans dashboard.component.html (remplace la section Deploy/Mint/Transfer) -->

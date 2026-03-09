@@ -1,0 +1,124 @@
+<div class="box" *ngIf="isTrade">
+  <div class="row align-items-center trade-row" style="color: var(--fg)">
+    <div class="col-auto" style="padding: 10px">
+      <img
+        *ngIf="!imgFailed"
+        [src]="logoUrl"
+        (error)="imgFailed = true"
+        alt="{{ ticker }}"
+        class="token-logo responsive"
+      />
+      <svg
+        *ngIf="imgFailed"
+        xmlns="http://www.w3.org/2000/svg"
+        width="100"
+        height="100"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="lucide lucide-shapes-icon lucide-shapes"
+      >
+        <path
+          d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"
+        />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <circle cx="17.5" cy="17.5" r="3.5" />
+      </svg>
+    </div>
+    <div class="col">
+      <div
+        class="d-flex align-items-center"
+        style="gap: 10px; margin-bottom: 6px"
+      >
+        <span class="ticker-name">{{ ticker }}</span>
+      </div>
+      <div class="d-flex flex-column" style="gap: 8px">
+        <div class="d-flex align-items-center seller" style="gap: 8px">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-square-user-round-icon lucide-square-user-round"
+          >
+            <path d="M18 21a6 6 0 0 0-12 0" />
+            <circle cx="12" cy="11" r="4" />
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+          </svg>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <a
+              style="color: var(--red)"
+              class="address"
+              [href]="
+                'https://www.whitenode.co/profile?address=' +
+                (vin0Address || '')
+              "
+              target="_blank"
+              rel="noopener"
+              >{{ buyerShort || "vin[0]" }}</a
+            >
+            <span class="ml-2 amount">{{ tokenAmount }} tokens</span>
+          </div>
+        </div>
+        <div>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-arrow-down-up-icon lucide-arrow-down-up"
+          >
+            <path d="m3 16 4 4 4-4" />
+            <path d="M7 20V4" />
+            <path d="m21 8-4-4-4 4" />
+            <path d="M17 4v16" />
+          </svg>
+        </div>
+        <div class="d-flex align-items-center buyer" style="gap: 8px">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-square-user-round-icon lucide-square-user-round"
+          >
+            <path d="M18 21a6 6 0 0 0-12 0" />
+            <circle cx="12" cy="11" r="4" />
+            <rect width="18" height="18" x="3" y="3" rx="2" />
+          </svg>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <a
+              class="address"
+              [href]="
+                'https://www.whitenode.co/profile?address=' +
+                (outputAfterOpReturnAddress || '')
+              "
+              target="_blank"
+              rel="noopener"
+              >{{ sellerShort || "output after OP_RETURN" }}</a
+            >
+            <span class="ml-2 amount">${{ usdVolume | number: "1.0-2" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

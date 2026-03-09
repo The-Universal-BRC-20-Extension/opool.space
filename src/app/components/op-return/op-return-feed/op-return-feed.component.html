@@ -1,0 +1,89 @@
+<div class="op-return-feed-container">
+  <div class="feed-header">
+    <div class="feed-controls">
+      <!-- Sort -->
+      <div class="sort-selector">
+        <select
+          class="form-control"
+          [value]="sort"
+          (change)="onSortChangeEvent($event)"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner-border" role="status">
+      <span class="sr-only">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !isLoading" class="alert alert-danger" role="alert">
+    {{ error }}
+  </div>
+
+  <!-- Messages Grid -->
+  <div *ngIf="!isLoading && allMessages.length > 0; else skeleton" class="messages-grid">
+    <app-op-return-card
+      *ngFor="let message of allMessages; trackBy: trackByOpReturnNumber"
+      [message]="message"
+    ></app-op-return-card>
+    <!-- Scroll sentinel for DDoS protection -->
+    <div #sentinel class="scroll-sentinel" *ngIf="!hasLoadedAll()"></div>
+  </div>
+
+  <!-- Skeleton loader -->
+  <ng-template #skeleton>
+    <div class="messages-grid">
+      <div *ngFor="let i of [1,2,3,4,5,6,7,8]" class="op-return-card skeleton-card">
+        <div class="skeleton-loader"></div>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Results count and Load more button -->
+  <div *ngIf="!isLoading && allMessages.length > 0" class="load-more-container">
+    <div class="results-count">
+      Showing {{ getLoadedCount() | number }} of {{ totalMessages | number }} results
+    </div>
+    
+    <!-- Scroll hint (DDoS protection) -->
+    <div *ngIf="!hasScrolledToEnd && !hasLoadedAll() && !isLoadingMore" class="scroll-hint">
+      <fa-icon [icon]="['fas', 'arrow-down']" class="scroll-hint-icon"></fa-icon>
+      <span>Scroll to the bottom to load more results</span>
+    </div>
+
+    <!-- Load more button -->
+    <button
+      *ngIf="!hasLoadedAll()"
+      class="load-more-button"
+      (click)="loadMorePages()"
+      [disabled]="isLoadingMore || !hasScrolledToEnd"
+      [title]="!hasScrolledToEnd ? 'Please scroll to the bottom first' : 'Load more results'"
+    >
+      <span *ngIf="!isLoadingMore">Load more</span>
+      <span *ngIf="isLoadingMore">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        Loading...
+      </span>
+    </button>
+    
+    <!-- All loaded message -->
+    <div *ngIf="hasLoadedAll()" class="all-loaded-message">
+      All results loaded
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!isLoading && allMessages.length === 0 && !error" class="empty-state">
+    <fa-icon [icon]="['fas', 'inbox']" class="empty-icon"></fa-icon>
+    <p>No messages found</p>
+  </div>
+</div>
+
+

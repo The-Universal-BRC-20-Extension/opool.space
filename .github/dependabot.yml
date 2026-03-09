@@ -1,0 +1,34 @@
+# Dependabot configuration for opool.space
+# Keeps npm dependencies up to date (frontend + backend)
+# See: https://docs.github.com/en/code-security/dependabot
+
+version: 2
+updates:
+  # Frontend (root package.json)
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+        update-types:
+          - "minor"
+          - "patch"
+      mempool:
+        patterns:
+          - "@mempool/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Backend (backend/package.json)
+  - package-ecosystem: "npm"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3

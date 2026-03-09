@@ -1,0 +1,48 @@
+<div class="box" style="margin-top: 16px">
+  <h4 class="mb-2 card-title">Universal Balance</h4>
+  <div *ngIf="loading" class="small text-muted">Loading…</div>
+  <div *ngIf="error" class="text-danger small">{{ error }}</div>
+  <table
+    class="table table-borderless table-striped table-xs"
+    *ngIf="!loading && rows.length"
+  >
+    <thead>
+      <tr>
+        <th></th>
+        <th class="num">Price</th>
+        <th class="num">Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let r of rows; trackBy: trackByTicker">
+        <td>
+          <div class="ticker-cell">
+            <a
+              class="ticker-name"
+              style="color: var(--primary)"
+              [href]="getMarketUrl(r.ticker)"
+              target="_blank"
+              rel="noopener"
+              >{{ r.ticker }}</a
+            >
+            <span class="sub smaller-text">
+              {{ formatSmart(r.balance) }}
+            </span>
+          </div>
+        </td>
+        <td class="num">
+          <div class="">{{ r.avgPriceSats | number: "1.0-0" }} sats</div>
+          <div class="smaller-text text-muted">
+            ${{ r.priceUsd | number: "1.2-2" }}
+          </div>
+        </td>
+        <td class="num">
+          <div class="value-usd">${{ formatSmart(r.valueUsd) }}</div>
+          <div class="smaller-text text-muted">
+            {{ formatSmart(r.valueBtc) }} BTC
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

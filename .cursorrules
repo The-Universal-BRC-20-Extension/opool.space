@@ -1,0 +1,7 @@
+# opool.space Project Context
+
+For full project context, architecture, and conventions, see [docs/CONTEXT.md](docs/CONTEXT.md).
+
+Key conventions:
+- Code and comments in English only
+- No hardcoded server paths; use $(pwd) or env-based config in scripts

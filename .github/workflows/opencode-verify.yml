@@ -1,0 +1,83 @@
+# OpenCode verification workflow
+#
+# Tests OpenCode installation and basic run in GitHub Actions.
+# Used to validate the setup before implementing the Dependabot agentic workflow.
+#
+# HOW TO TEST:
+# 1. Add ONE secret in Settings → Secrets → Actions (see list below)
+# 2. Go to Actions → "Verify OpenCode" → Run workflow
+# 3. Select the model matching your secret (or leave default)
+# 4. Wait ~1–2 min. Green check = success.
+#
+# Supported secrets (use the one matching your chosen model):
+#   OPENROUTER_API_KEY  → openrouter/arcee-ai/trinity-large-preview:free (free, 128k context)
+#   OPENAI_API_KEY      → openai/gpt-4o-mini, openai/gpt-4o, etc.
+#   ANTHROPIC_API_KEY   → anthropic/claude-sonnet-4, anthropic/claude-3-5-haiku, etc.
+#   GROQ_API_KEY        → Groq free tier TPM (6k-12k) too low for OpenCode (~17k context).
+#   TOGETHER_AI_API_KEY → together_ai/deepseek-v3, together_ai/Qwen3-Coder-32B, etc.
+#   DEEPSEEK_API_KEY    → deepseek/deepseek-chat, deepseek/deepseek-coder
+#
+# Default: OpenRouter + arcee-ai/trinity-large-preview:free (free model).
+
+name: Verify OpenCode
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model as provider/name. Default: openrouter/arcee-ai/trinity-large-preview:free"
+        required: false
+        default: "openrouter/arcee-ai/trinity-large-preview:free"
+      prompt:
+        description: "Custom prompt (runs from repo root). Empty = default 'OpenCode OK' test"
+        required: false
+        default: ""
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OpenCode
+        run: |
+          curl -fsSL https://opencode.ai/install | bash
+          echo "$HOME/.opencode/bin" >> $GITHUB_PATH
+          $HOME/.opencode/bin/opencode --version
+
+      - name: Test OpenCode run (basic or custom prompt)
+        run: |
+          PROMPT="${{ github.event.inputs.prompt }}"
+          [[ -z "$PROMPT" ]] && PROMPT="Reply with exactly: OpenCode OK"
+          opencode run -m "${{ github.event.inputs.model }}" "$PROMPT"
+        env:
+          OPENCODE_DISABLE_CLAUDE_CODE: "true"
+          OPENCODE_DISABLE_DEFAULT_PLUGINS: "true"
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TOGETHER_AI_API_KEY: ${{ secrets.TOGETHER_AI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: Test OpenCode run (write)
+        run: |
+          echo "before" > opencode-test.txt
+          opencode run -m "${{ github.event.inputs.model }}" "Change the content of opencode-test.txt to after"
+          if grep -q "after" opencode-test.txt; then
+            echo "Write test passed"
+          else
+            echo "Write test failed"
+            cat opencode-test.txt
+            exit 1
+          fi
+        env:
+          OPENCODE_DISABLE_CLAUDE_CODE: "true"
+          OPENCODE_DISABLE_DEFAULT_PLUGINS: "true"
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TOGETHER_AI_API_KEY: ${{ secrets.TOGETHER_AI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}

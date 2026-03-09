@@ -1,0 +1,25 @@
+<div class="op-return-search-bar-container">
+  <!-- Search Bar -->
+  <div class="search-bar-wrapper">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search Bitcoin Messages..."
+      [(ngModel)]="searchTerm"
+      (keydown)="onKeyDown($event)"
+      (focus)="onFocus($event)"
+      autocomplete="off"
+      autofocus
+      #searchInput
+    />
+    <button
+      type="button"
+      class="search-icon-button"
+      (click)="onSearchIconClick()"
+      [attr.aria-label]="'Search'"
+    >
+      <fa-icon [icon]="['fas', 'search']" class="search-icon"></fa-icon>
+    </button>
+  </div>
+</div>
+

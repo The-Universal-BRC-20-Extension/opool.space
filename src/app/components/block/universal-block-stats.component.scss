@@ -1,0 +1,10 @@
+.universal-stats {
+  .totals {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+  .num {
+    text-align: right;
+  }
+}

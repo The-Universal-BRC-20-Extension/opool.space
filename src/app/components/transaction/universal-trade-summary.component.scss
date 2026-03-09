@@ -1,0 +1,71 @@
+.address {
+  font-family: monospace;
+  word-break: break-all;
+}
+
+.token-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.token-logo.lg {
+  width: 40px;
+  height: 40px;
+}
+
+.token-logo.xl {
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+}
+
+.token-logo.responsive {
+  width: 120px;
+  height: 120px;
+  border-radius: 8px;
+}
+
+.ticker-name {
+  font-size: 1.25rem; /* mobile text-xl */
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .ticker-name {
+    font-size: 1.5rem; /* text-2xl on desktop */
+  }
+}
+
+.summary-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 768px) {
+  .summary-wrap {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+.summary-left {
+  padding: 10px;
+}
+
+.summary-right {
+  flex: 1;
+}
+
+.amount {
+  color: var(--fg);
+}
+
+.buyer {
+  color: var(--primary);
+}
+
+.seller {
+  color: var(--red);
+}
